@@ -130,29 +130,6 @@
           </div>
         </div>
 
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink-0 mx-3 text-xs font-semibold text-slate-400">أو اكتب اسمك</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Manual Name Entry Form -->
-        <form id="login-form" class="space-y-3">
-          <div class="relative">
-            <input
-              type="text"
-              id="login-name-input"
-              placeholder="اكتب الاسم (مثلاً: حمودتشي أو شوشو)"
-              class="w-full bg-white border-2 border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 rounded-2xl py-3.5 px-4 text-slate-800 font-bold placeholder:font-normal placeholder:text-slate-400 outline-none transition-all text-center"
-              autocomplete="off"
-            />
-          </div>
-          <p id="login-inline-error" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 rounded-xl py-2 px-3"></p>
-          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-slate-900/20 transition-all flex items-center justify-center gap-2">
-            <span>دخول التطبيق</span>
-            <i data-lucide="arrow-left" class="w-5 h-5"></i>
-          </button>
-        </form>
       </div>
 
       <div class="text-center pb-2">
@@ -168,13 +145,8 @@
         <div class="flex items-center justify-between gap-2">
           <!-- User Greeting & App Name -->
           <div class="flex items-center gap-2.5 min-w-0">
-            <div id="header-avatar" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm font-bold flex-shrink-0">
-              🌸
-            </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <h1 class="text-base font-black text-slate-800 leading-none">هانجيب ايه</h1>
-                <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">V7</span>
                 <span id="sync-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   متصل
@@ -184,38 +156,6 @@
             </div>
           </div>
 
-          <!-- Header Actions -->
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button onclick="openSecurityModal()" title="إعدادات الأمان" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all">
-              <i data-lucide="lock" class="w-4 h-4"></i>
-            </button>
-            <button onclick="copyListForWhatsApp()" title="نسخ للواتساب" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 active:scale-95 transition-all">
-              <i data-lucide="share-2" class="w-4 h-4"></i>
-            </button>
-            <button onclick="switchUser()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all">
-              <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-              <span>تبديل</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Overview Pills (PRIVACY: NO "طلبات الطرف الآخر" pill! Unread badge shown inside #pill-all) -->
-        <div class="flex items-center gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5">
-          <button id="pill-all" onclick="setActiveSection('all')" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5">
-            <span>📋 كل الطلبات</span>
-            <span id="pill-all-badge" class="hidden bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">0</span>
-          </button>
-          <div class="flex items-center gap-1.5 mr-auto flex-shrink-0">
-            <button onclick="openAddModal()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white shadow-sm hover:bg-teal-700 active:scale-95 transition-all flex items-center gap-1">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>حاجة جديدة</span>
-            </button>
-            <button onclick="openVoiceModal()" title="إضافة بالصوت" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-rose-500 text-white shadow-sm hover:bg-rose-600 active:scale-95 transition-all flex items-center gap-1">
-              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-              <span>بالصوت</span>
-            </button>
-          </div>
-        </div>
       </header>
 
       <!-- Active Section Hero Banner & 4-Column Compact Stats -->
@@ -278,6 +218,13 @@
             <span id="banner-send-list-text">إرسال القايمة دي لـ شوشو</span>
           </button>
         </div>
+      </section>
+
+      <section class="px-4 mt-3">
+        <button id="pill-all" onclick="setActiveSection('all')" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5">
+          <span>📋 كل الطلبات</span>
+          <span id="pill-all-badge" class="hidden bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">0</span>
+        </button>
       </section>
 
       <!-- Active Place Filter Banner (Shown only when filtering by a specific place) -->
@@ -385,20 +332,20 @@
             <span id="nav-center-label" class="text-[11px] font-black mt-1">شوشو</span>
           </button>
 
-          <!-- Tab 4: حاجات خارجية -->
-          <button onclick="setActiveSection('external')" data-nav="external" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition-all">
-            <div class="nav-icon-wrap w-9 h-9 rounded-xl flex items-center justify-center transition-all">
-              <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-            </div>
-            <span class="text-[10px] font-bold mt-1">خارجية</span>
-          </button>
-
           <!-- Tab 5: خطط مستقبلية -->
           <button onclick="setActiveSection('future')" data-nav="future" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition-all">
             <div class="nav-icon-wrap w-9 h-9 rounded-xl flex items-center justify-center transition-all">
               <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
             <span class="text-[10px] font-bold mt-1">خطط</span>
+          </button>
+
+          <!-- Tab 5: الإعدادات -->
+          <button onclick="openSettingsModal()" class="flex flex-col items-center justify-center py-1 rounded-2xl text-slate-500">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center">
+              <i data-lucide="settings" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-bold mt-1">الإعدادات</span>
           </button>
 
         </div>
@@ -423,6 +370,22 @@
           </button>
         </div>
         <div id="auth-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up shadow-2xl max-h-[90vh] overflow-y-auto space-y-2">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-black text-slate-800">الإعدادات ⚙️</h3>
+          <button onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">إغلاق</button>
+        </div>
+        <button onclick="closeSettingsModal(); openSecurityModal()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔒</span><span>الأمان وكلمة السر والبصمة</span></button>
+        <button onclick="closeSettingsModal(); copyListForWhatsApp()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>📤</span><span>نسخ القايمة للواتساب</span></button>
+        <button onclick="closeSettingsModal(); switchUser()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔁</span><span>تبديل الحساب</span></button>
+        <button onclick="closeSettingsModal(); backupData()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>💾</span><span>عمل نسخة احتياطية</span></button>
+        <button onclick="closeSettingsModal(); AndroidNative.openBackup()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>📥</span><span>استرجاع نسخة احتياطية</span></button>
+        <button onclick="closeSettingsModal(); AndroidNative.checkUpdate()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔄</span><span>تحديث التطبيق</span></button>
       </div>
     </div>
 
@@ -471,7 +434,6 @@
                 <option value="home">🏠 البيت</option>
                 <option value="noah">👶 نوح</option>
                 <option id="opt-personal" value="shosho">🌸 شوشو</option>
-                <option value="external">🛒 حاجات خارجية</option>
                 <option value="future">✨ خطط مستقبلية</option>
               </select>
             </div>
@@ -844,6 +806,14 @@
         state.data = createSeedData();
         saveData();
       }
+  ['ahmed', 'shosho'].forEach(id => {
+    const a = state.data.accounts[id];
+    let moved = false;
+    [...(a.items || []), ...(a.receivedItems || [])].forEach(it => {
+      if (it.section === 'external') { it.section = 'home'; moved = true; }
+    });
+    if (moved) saveData();
+  });
       try {
         const rawAuth = localStorage.getItem(AUTH_KEY);
         if (!rawAuth) {
@@ -1102,26 +1072,12 @@
       return null;
     }
 
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('login-name-input');
-      const errEl = document.getElementById('login-inline-error');
-      const key = resolveAccountKey(input.value);
-      if (!key) {
-        errEl.textContent = 'اكتب حمودتشي / أحمد أو شوشو / شيماء للدخول.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      errEl.classList.add('hidden');
-      attemptAccountLogin(key);
-    });
-
     function attemptAccountLogin(accountId) {
       const rec = state.auth[accountId];
       if (!rec.pinHash) {
         // Effortless entry when no PIN is configured yet
         completeLogin(accountId);
-        showToast('تقدر تفعل كلمة سر أو بصمة من زر القفل 🔒 فوق');
+        showToast('تقدر تفعل كلمة سر أو بصمة من الإعدادات ⚙️ تحت');
       } else {
         renderAuthUnlockModal(accountId);
       }
@@ -1258,8 +1214,7 @@
       state.placeFilter = null;
       state.receivedCollapsed = false;
       document.getElementById('search-input').value = '';
-      document.getElementById('login-name-input').value = '';
-      document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
       document.getElementById('main-app').classList.add('flex');
       renderApp();
@@ -1287,7 +1242,29 @@
       lucide.createIcons();
     }
 
-    // ==================== SECURITY SETTINGS MODAL ====================
+    // ==================== الإعدادات والنسخ الاحتياطي ====================
+function openSettingsModal() {
+  const m = document.getElementById('settings-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeSettingsModal() {
+  const m = document.getElementById('settings-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function backupData() {
+  AndroidNative.saveBackup(JSON.stringify({ app: 'hangeeb', data: state.data }));
+}
+window.__restore = function (text) {
+  try {
+    const b = JSON.parse(text);
+    if (b.app !== 'hangeeb' || !b.data.accounts.ahmed || !b.data.accounts.shosho) throw new Error();
+    if (!confirm('البيانات الحالية هتتبدل ببيانات النسخة دي. نكمل؟')) return;
+    localStorage.setItem(DATA_KEY, JSON.stringify(b.data));
+    location.reload();
+  } catch { alert('الملف ده مش نسخة احتياطية سليمة.'); }
+};
+
+// ==================== SECURITY SETTINGS MODAL ====================
     async function openSecurityModal() {
       if (!state.currentUser) return;
       const acc = ACCOUNTS[state.currentUser];
@@ -1501,16 +1478,13 @@
       const showReceived = includesReceivedInCurrentView();
 
       // Header Greeting
-      const hAv = document.getElementById('header-avatar');
-      hAv.textContent = acc.avatar;
-      hAv.className = `w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm font-bold flex-shrink-0 ${acc.avatarCls}`;
       document.getElementById('header-greeting').textContent = `أهلاً يا ${acc.displayName} ✨`;
 
       // Unread count (Shown on BOTH #pill-all AND center bottom nav tab)
       const unreadTotal = recAll.filter(r => !r.isRead).length;
       const pillAll = document.getElementById('pill-all');
       const pillAllBadge = document.getElementById('pill-all-badge');
-      pillAll.className = `flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5 ${state.activeSection === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`;
+      pillAll.className = `px-3 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5 ${state.activeSection === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`;
       if (unreadTotal > 0) {
         pillAllBadge.textContent = unreadTotal;
         pillAllBadge.classList.remove('hidden');
@@ -2186,7 +2160,7 @@
       if (/(لنوح|نوح|بيبي|بامبرز)/.test(text)) out.section = 'noah';
       else if (/(للبيت|البيت|مطبخ)/.test(text)) out.section = 'home';
       else if (/(شخصي|ليا|لنفسي)/.test(text)) out.section = state.currentUser;
-      else if (/(خارجي|خارجية|من بره)/.test(text)) out.section = 'external';
+      else if (/(خارجي|خارجية|من بره)/.test(text)) out.section = 'home';
       else if (/(مستقبل|خطه|خطة|خطط|ناويين)/.test(text)) out.section = 'future';
 
       const priceMatch = text.match(/(?:سعره|سعرها|تمنه|بـ|ب\s)\s*(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م)?/i) || text.match(/(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م)/i);
