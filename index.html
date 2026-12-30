@@ -141,7 +141,7 @@
     <div id="main-app" class="hidden flex-col min-h-screen pb-28">
 
       <!-- Top Sticky Header -->
-      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 pt-3.5 pb-3">
+      <header class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 pt-3.5 pb-3">
         <div class="flex items-center justify-between gap-2">
           <!-- User Greeting & App Name -->
           <div class="flex items-center gap-2.5 min-w-0">
@@ -221,10 +221,16 @@
       </section>
 
       <section class="px-4 mt-3">
+        <div class="flex items-center gap-2">
         <button id="pill-all" onclick="setActiveSection('all')" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5">
           <span>📋 كل الطلبات</span>
           <span id="pill-all-badge" class="hidden bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">0</span>
         </button>
+        <button type="button" onclick="toggleFrequent()" class="flex-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white flex items-center justify-between">
+          <span>🔁 الطلبات المتكررة</span><span id="freq-arrow">▼</span>
+        </button>
+        </div>
+        <div id="freq-panel" class="hidden mt-2 bg-white border border-slate-200 rounded-2xl p-2 space-y-1"></div>
       </section>
 
       <!-- Active Place Filter Banner (Shown only when filtering by a specific place) -->
@@ -373,6 +379,25 @@
       </div>
     </div>
 
+    <!-- معاينة الصورة -->
+    <div id="preview-modal" onclick="closePreview()" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/70 p-6 select-none">
+      <div class="bg-white rounded-3xl p-2 shadow-2xl max-w-sm w-full">
+        <img id="preview-img" alt="" draggable="false" class="w-full rounded-2xl object-contain" style="max-height:65vh" />
+        <p class="text-center text-[11px] font-bold text-slate-400 py-1">دوس في أي مكان للإغلاق</p>
+      </div>
+    </div>
+
+    <!-- إعدادات الطلبات المتكررة -->
+    <div id="freq-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-slate-800">الطلبات المتكررة 🔁</h3>
+          <button onclick="closeFreqSettings()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">إغلاق</button>
+        </div>
+        <div id="freq-settings-body" class="space-y-3"></div>
+      </div>
+    </div>
+
     <!-- Settings Modal -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up shadow-2xl max-h-[90vh] overflow-y-auto space-y-2">
@@ -383,6 +408,7 @@
         <button onclick="closeSettingsModal(); openSecurityModal()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔒</span><span>الأمان وكلمة السر والبصمة</span></button>
         <button onclick="closeSettingsModal(); copyListForWhatsApp()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>📤</span><span>نسخ القايمة للواتساب</span></button>
         <button onclick="closeSettingsModal(); switchUser()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔁</span><span>تبديل الحساب</span></button>
+        <button onclick="closeSettingsModal(); openFreqSettings()" class="w-full flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔁</span><span>إعدادات الطلبات المتكررة</span></button>
         <button onclick="closeSettingsModal(); backupData()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>💾</span><span>عمل نسخة احتياطية</span></button>
         <button onclick="closeSettingsModal(); AndroidNative.openBackup()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>📥</span><span>استرجاع نسخة احتياطية</span></button>
         <button onclick="closeSettingsModal(); AndroidNative.checkUpdate()" class="w-full flex items-center gap-3 bg-slate-50 active:bg-slate-100 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-700"><span>🔄</span><span>تحديث التطبيق</span></button>
@@ -463,6 +489,16 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label>
             <textarea id="item-notes" rows="2" placeholder="أي تفاصيل أو مواصفات مهمة..." class="w-full bg-slate-50 border border-slate-200 focus:border-teal-500 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">صورة المنتج</label>
+            <input id="item-image-file" type="file" accept="image/*" class="hidden" />
+            <div class="flex items-center gap-2">
+              <img id="item-image-preview" alt="" class="hidden w-16 h-16 rounded-xl object-cover border border-slate-200" />
+              <button type="button" onclick="document.getElementById('item-image-file').click()" class="bg-slate-100 text-slate-700 font-bold px-3 py-2.5 rounded-2xl text-xs">📷 اختار صورة</button>
+              <button type="button" id="item-image-remove" onclick="setFormImage(null)" class="hidden text-rose-500 font-bold px-2 py-2 text-xs">حذف الصورة</button>
+            </div>
           </div>
 
           <label class="flex items-center justify-between bg-rose-50 border border-rose-100 rounded-2xl px-3.5 py-2.5 cursor-pointer">
@@ -1221,6 +1257,9 @@
     }
 
     function switchUser() {
+      document.getElementById('freq-panel').classList.add('hidden');
+      document.getElementById('freq-arrow').textContent = '▼';
+      closeFreqSettings();
       document.getElementById('items-container').innerHTML = '';
       document.getElementById('received-items-container').innerHTML = '';
       document.getElementById('bought-items-container').innerHTML = '';
@@ -1251,18 +1290,220 @@ function closeSettingsModal() {
   const m = document.getElementById('settings-modal');
   m.classList.add('hidden'); m.classList.remove('flex');
 }
-function backupData() {
-  AndroidNative.saveBackup(JSON.stringify({ app: 'hangeeb', data: state.data }));
+async function backupData() {
+  const images = {};
+  for (const acc of Object.values(state.data.accounts)) {
+    for (const it of [...acc.items, ...acc.receivedItems]) {
+      if (it.imageId) { const d = await imgGet(it.imageId); if (d) images[it.imageId] = d; }
+    }
+  }
+  AndroidNative.saveBackup(JSON.stringify({ app: 'hangeeb', data: state.data, images }));
 }
-window.__restore = function (text) {
+window.__restore = async function (text) {
   try {
     const b = JSON.parse(text);
     if (b.app !== 'hangeeb' || !b.data.accounts.ahmed || !b.data.accounts.shosho) throw new Error();
     if (!confirm('البيانات الحالية هتتبدل ببيانات النسخة دي. نكمل؟')) return;
+    for (const [id, d] of Object.entries(b.images || {})) await imgPut(id, d);
     localStorage.setItem(DATA_KEY, JSON.stringify(b.data));
     location.reload();
-  } catch { alert('الملف ده مش نسخة احتياطية سليمة.'); }
+  } catch { alert('الاسترجاع ما نجحش. اتأكد إن الملف نسخة احتياطية سليمة.'); }
 };
+
+// ==================== صور المنتجات ====================
+let imgDbPromise;
+function imgDb() {
+  return imgDbPromise || (imgDbPromise = new Promise((res, rej) => {
+    const r = indexedDB.open('hangeeb_images', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('img');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+}
+async function imgPut(id, data) {
+  const db = await imgDb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('img', 'readwrite');
+    t.objectStore('img').put(data, id);
+    t.oncomplete = res; t.onabort = () => rej(t.error);
+  });
+}
+async function imgGet(id) {
+  const db = await imgDb();
+  return new Promise(res => {
+    const q = db.transaction('img').objectStore('img').get(id);
+    q.onsuccess = () => res(q.result); q.onerror = () => res(null);
+  });
+}
+let formImage; // undefined: زي ما هي، null: اتحذفت، نص: صورة جديدة
+function showFormImage(data) {
+  const img = document.getElementById('item-image-preview');
+  if (data) img.src = data; else img.removeAttribute('src');
+  img.classList.toggle('hidden', !data);
+  document.getElementById('item-image-remove').classList.toggle('hidden', !data);
+}
+function setFormImage(v) {
+  formImage = v;
+  document.getElementById('item-image-file').value = '';
+  showFormImage(v);
+}
+document.getElementById('item-image-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    formImage = c.toDataURL('image/jpeg', 0.85);
+    showFormImage(formImage);
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => showToast('الصورة دي مش مدعومة، جرّب غيرها');
+  img.src = url;
+});
+new MutationObserver(() => {
+  document.querySelectorAll('img[data-img]:not([data-done])').forEach(img => {
+    img.dataset.done = '1';
+    imgGet(img.dataset.img).then(d => { if (d) img.src = d; });
+  });
+}).observe(document.body, { childList: true, subtree: true });
+
+// معاينة بالضغطة المطولة
+let pressTimer, pressX, pressY, previewAt = 0;
+const stopPress = () => clearTimeout(pressTimer);
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('[data-preview]');
+  if (!t) return;
+  pressX = e.clientX; pressY = e.clientY;
+  stopPress();
+  pressTimer = setTimeout(async () => {
+    const d = await imgGet(t.dataset.preview);
+    if (!d) return;
+    document.getElementById('preview-img').src = d;
+    const m = document.getElementById('preview-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+    previewAt = Date.now();
+  }, 450);
+});
+document.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - pressX, e.clientY - pressY) > 10) stopPress(); });
+document.addEventListener('pointerup', stopPress);
+document.addEventListener('pointercancel', stopPress);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-preview], #preview-modal')) e.preventDefault(); });
+function closePreview() {
+  if (Date.now() - previewAt < 400) return;
+  const m = document.getElementById('preview-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+// ==================== الطلبات المتكررة ====================
+let freqOpenCat = null;
+function freqList() {
+  const acc = state.data.accounts[state.currentUser];
+  if (!acc.frequent) {
+    const partner = ACCOUNTS[ACCOUNTS[state.currentUser].partnerId].displayName;
+    const it = (title, qty) => ({ id: uid('fi'), title, qty: qty || '', price: '' });
+    const cat = (name, section, items) => ({ id: uid('fc'), name, section, items: items || [] });
+    acc.frequent = [
+      cat('طلبات البيت', 'home', [it('مناديل'), it('بخور', '10 أعواد')]),
+      cat('طلبات نوح', 'noah'),
+      cat('طلبات ' + partner, 'me'),
+      cat('طلبات شخصية', 'me'),
+      cat('طلبات الطعام', 'home', [it('طماطم', '3 كيلو'), it('خيار', '3 كيلو'), it('فلفل', '1 كيلو')])
+    ];
+    saveData();
+  }
+  return acc.frequent;
+}
+const freqSection = (c) => c.section === 'me' ? state.currentUser : c.section;
+function toggleFrequent() {
+  const hidden = document.getElementById('freq-panel').classList.toggle('hidden');
+  document.getElementById('freq-arrow').textContent = hidden ? '▼' : '▲';
+  freqOpenCat = null;
+  renderFreqPanel();
+}
+function renderFreqPanel() {
+  if (!state.currentUser) return;
+  document.getElementById('freq-panel').innerHTML = freqList().map(c => `
+    <button onclick="openFreqCat('${c.id}')" class="w-full flex justify-between bg-slate-50 rounded-xl px-3 py-2.5 text-xs font-extrabold text-slate-700"><span>${esc(c.name)}</span><span>${freqOpenCat === c.id ? '▲' : '▼'}</span></button>
+    ${freqOpenCat !== c.id ? '' : `<div class="pr-3 pb-1 space-y-1">
+      ${c.items.map(i => `<button onclick="useFreqItem('${c.id}','${i.id}')" class="w-full flex justify-between gap-2 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-600"><span>${esc(i.title)}</span><span class="text-slate-400">${esc(i.qty)}${i.price ? ' • ' + esc(String(i.price)) + ' ج.م' : ''}</span></button>`).join('')}
+      ${c.items.length ? `<button onclick="addFreqAll('${c.id}')" class="w-full bg-teal-50 text-teal-700 rounded-xl py-2 text-xs font-extrabold">➕ ضيف القايمة كلها</button>` : '<p class="text-[11px] text-slate-400 text-center py-1">القايمة فاضية، ضيف فيها من الإعدادات</p>'}
+    </div>`}`).join('');
+}
+function openFreqCat(id) { freqOpenCat = freqOpenCat === id ? null : id; renderFreqPanel(); }
+function useFreqItem(catId, itemId) {
+  const c = freqList().find(x => x.id === catId);
+  const i = c.items.find(x => x.id === itemId);
+  openAddModal();
+  document.getElementById('item-title').value = i.title;
+  document.getElementById('item-qty').value = i.qty;
+  document.getElementById('item-price').value = i.price;
+  document.getElementById('item-section').value = freqSection(c);
+}
+function addFreqAll(catId) {
+  const c = freqList().find(x => x.id === catId);
+  if (!confirm('نضيف كل حاجات «' + c.name + '» للطلبات؟')) return;
+  const now = Date.now();
+  myOwnItems().unshift(...c.items.map(i => ({
+    id: uid(), title: i.title, qty: i.qty, price: i.price, place: '', adUrl: '', notes: '', urgent: false,
+    section: freqSection(c), bought: false, createdAt: now, syncGroupId: null, sentTo: null
+  })));
+  saveData(); renderApp(); showToast('اتضافت ' + c.items.length + ' طلبات ✓');
+}
+function openFreqSettings() {
+  const m = document.getElementById('freq-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  renderFreqSettings();
+}
+function closeFreqSettings() {
+  const m = document.getElementById('freq-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function renderFreqSettings() {
+  const input = 'bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold outline-none min-w-0';
+  document.getElementById('freq-settings-body').innerHTML = freqList().map(c => `
+    <div class="border border-slate-200 rounded-2xl p-3 space-y-2">
+      <div class="flex justify-between"><b class="text-sm">${esc(c.name)}</b><button onclick="delFreqCat('${c.id}')" class="text-[11px] font-bold text-rose-500">حذف القايمة</button></div>
+      ${c.items.map(i => `<div class="flex justify-between text-xs font-semibold text-slate-600"><span>${esc(i.title)} ${esc(i.qty)} ${i.price ? '• ' + esc(String(i.price)) + ' ج.م' : ''}</span><button onclick="delFreqItem('${c.id}','${i.id}')" class="text-rose-500 px-2">✕</button></div>`).join('')}
+      <div class="grid grid-cols-3 gap-1.5">
+        <input id="t-${c.id}" placeholder="اسم الحاجة" class="${input}" />
+        <input id="q-${c.id}" placeholder="الكمية" class="${input}" />
+        <input id="p-${c.id}" type="number" placeholder="السعر" class="${input}" />
+      </div>
+      <button onclick="addFreqItem('${c.id}')" class="w-full bg-teal-600 text-white rounded-xl py-2 text-xs font-extrabold">➕ ضيف في القايمة</button>
+    </div>`).join('') + `
+    <div class="flex gap-1.5">
+      <input id="freq-new-cat" placeholder="اسم قايمة جديدة" class="flex-1 ${input}" />
+      <button onclick="addFreqCat()" class="bg-slate-900 text-white rounded-xl px-3 text-xs font-extrabold">➕ قايمة</button>
+    </div>`;
+}
+function freqChanged() { saveData(); renderFreqSettings(); renderFreqPanel(); }
+function addFreqCat() {
+  const name = document.getElementById('freq-new-cat').value.trim();
+  if (!name) return;
+  freqList().push({ id: uid('fc'), name, section: 'home', items: [] });
+  freqChanged();
+}
+function addFreqItem(catId) {
+  const val = (k) => document.getElementById(k + '-' + catId).value.trim();
+  if (!val('t')) return;
+  freqList().find(x => x.id === catId).items.push({ id: uid('fi'), title: val('t'), qty: val('q'), price: val('p') ? Number(val('p')) : '' });
+  freqChanged();
+}
+function delFreqItem(catId, itemId) {
+  const c = freqList().find(x => x.id === catId);
+  c.items = c.items.filter(x => x.id !== itemId);
+  freqChanged();
+}
+function delFreqCat(catId) {
+  if (!confirm('تحذف القايمة دي كلها؟')) return;
+  const acc = state.data.accounts[state.currentUser];
+  acc.frequent = freqList().filter(x => x.id !== catId);
+  freqChanged();
+}
 
 // ==================== SECURITY SETTINGS MODAL ====================
     async function openSecurityModal() {
@@ -1726,6 +1967,13 @@ window.__restore = function (text) {
                 ${it.syncGroupId ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-600">متزامن ✓</span>` : ''}
               </div>
 
+              ${it.imageId ? `
+                <div class="item-thumb relative inline-block mt-2 select-none" data-preview="${esc(it.imageId)}">
+                  <img data-img="${esc(it.imageId)}" alt="" draggable="false" class="w-20 h-20 rounded-xl object-cover border border-slate-200 bg-slate-100 pointer-events-none" />
+                  <span class="absolute bottom-1 left-1 bg-white/90 rounded-lg px-1 text-xs">🔍</span>
+                </div>
+              ` : ''}
+
               ${it.sentNote ? `<p class="text-[11px] font-bold text-indigo-700 bg-indigo-50/70 rounded-xl px-2.5 py-1.5 mt-2">💬 "${esc(it.sentNote)}"</p>` : ''}
               ${it.notes ? `<p class="text-[11px] font-medium text-slate-500 mt-1.5 leading-relaxed">${esc(it.notes)}</p>` : ''}
               ${sentTimeStr ? `<p class="text-[10px] font-semibold text-slate-400 mt-1.5">${esc(sentTimeStr)}</p>` : ''}
@@ -1778,6 +2026,7 @@ window.__restore = function (text) {
       document.getElementById('item-is-received').value = '0';
       document.getElementById('item-section-wrap').classList.remove('hidden');
       document.getElementById('item-form').reset();
+      setFormImage(undefined);
       const optP = document.getElementById('opt-personal');
       optP.value = state.currentUser;
       optP.textContent = `${acc.avatar} ${acc.displayName}`;
@@ -1815,6 +2064,8 @@ window.__restore = function (text) {
       document.getElementById('item-url').value = it.adUrl || '';
       document.getElementById('item-notes').value = it.notes || '';
       document.getElementById('item-urgent').checked = !!it.urgent;
+      setFormImage(undefined);
+      if (it.imageId) imgGet(it.imageId).then(d => { if (d && formImage === undefined && document.getElementById('item-id').value === it.id) showFormImage(d); });
       populatePlacesDatalist();
       const m = document.getElementById('item-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -1842,6 +2093,12 @@ window.__restore = function (text) {
         notes: document.getElementById('item-notes').value.trim(),
         urgent: document.getElementById('item-urgent').checked
       };
+
+      if (formImage === null) payload.imageId = '';
+      if (formImage) {
+        payload.imageId = uid('img');
+        imgPut(payload.imageId, formImage).catch(() => showToast('الصورة ما اتحفظتش، مساحة الموبايل ممكن تكون مليانة'));
+      }
 
       if (id) {
         const list = isRec ? myReceivedItems() : myOwnItems();
@@ -2019,6 +2276,7 @@ window.__restore = function (text) {
           price: orig.price || '',
           place: orig.place || '',
           adUrl: orig.adUrl || '',
+          imageId: orig.imageId || '',
           notes: orig.notes || '',
           urgent: !!orig.urgent,
           bought: !!orig.bought,
